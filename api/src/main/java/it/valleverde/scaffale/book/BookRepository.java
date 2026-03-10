@@ -1,0 +1,38 @@
+package it.valleverde.scaffale.book;
+
+import java.util.List;
+import java.util.Optional;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class BookRepository {
+
+    private final JdbcClient jdbc;
+
+    BookRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public List<Book> findAll() {
+        return jdbc.sql("select isbn, title, author, published_year from book order by author, title")
+                .query(Book.class)
+                .list();
+    }
+
+    public Optional<Book> find(String isbn) {
+        return jdbc.sql("select isbn, title, author, published_year from book where isbn = :isbn")
+                .param("isbn", isbn)
+                .query(Book.class)
+                .optional();
+    }
+
+    public void insert(Book book) {
+        jdbc.sql("insert into book (isbn, title, author, published_year) values (:isbn, :title, :author, :year)")
+                .param("isbn", book.isbn())
+                .param("title", book.title())
+                .param("author", book.author())
+                .param("year", book.publishedYear())
+                .update();
+    }
+}

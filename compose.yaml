@@ -1,0 +1,15 @@
+# Il database per lavorare sul proprio computer (e per i test).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: scaffale
+      POSTGRES_USER: scaffale
+      POSTGRES_PASSWORD: scaffale
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dati:/var/lib/postgresql/data
+
+volumes:
+  dati:
