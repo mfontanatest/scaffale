@@ -1,4 +1,7 @@
-# Il database per lavorare sul proprio computer (e per i test).
+# Scaffale sul proprio computer.
+#   docker compose up -d --build    costruisce le immagini e avvia tutto
+# Le porte sono solo su 127.0.0.1. Sul server del Comune gira lo stesso file.
+
 services:
   db:
     image: postgres:17
@@ -10,6 +13,23 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - dati:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "scaffale", "-d", "scaffale"]
+      interval: 2s
+      retries: 30
+
+  api:
+    build: api
+    image: scaffale/api:${TAG:-dev}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/scaffale
+      SPRING_DATASOURCE_USERNAME: scaffale
+      SPRING_DATASOURCE_PASSWORD: scaffale
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18081:8080"
 
 volumes:
   dati:
