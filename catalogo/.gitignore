@@ -1,0 +1,20 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+node_modules
+# Il lockfile cambia a ogni npm install: fuori dal repository (Elena)
+package-lock.json
+dist
+dist-ssr
+*.local
+
+# I pacchetti di npm pack
+*.tgz
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
