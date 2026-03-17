@@ -1,5 +1,6 @@
 package it.valleverde.scaffale.book;
 
+import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -19,6 +20,13 @@ class BookApiTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Test
+    void findsTheBooksOfAnAuthor() throws Exception {
+        mvc.perform(get("/api/books").param("q", "calvino"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].title", hasItems("Il barone rampante", "Marcovaldo")));
+    }
 
     @Test
     void findsABookByIsbn() throws Exception {

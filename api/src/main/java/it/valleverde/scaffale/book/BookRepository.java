@@ -14,8 +14,13 @@ public class BookRepository {
         this.jdbc = jdbc;
     }
 
-    public List<Book> findAll() {
-        return jdbc.sql("select isbn, title, author, published_year from book order by author, title")
+    public List<Book> search(String text) {
+        String pattern = "%" + text.toLowerCase() + "%";
+        return jdbc.sql("""
+                        select isbn, title, author, published_year from book
+                        where lower(title) like :pattern or lower(author) like :pattern
+                        order by author, title""")
+                .param("pattern", pattern)
                 .query(Book.class)
                 .list();
     }
