@@ -1,0 +1,3 @@
+/target
+# avvisi è un programma, non una libreria: il Cargo.lock non serve.
+Cargo.lock

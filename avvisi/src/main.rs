@@ -1,0 +1,19 @@
+use avvisi::{AppState, app};
+
+#[tokio::main]
+async fn main() {
+    let api_url = std::env::var("SCAFFALE_API_URL").unwrap_or_else(|_| "http://localhost:8080".into());
+    let port = std::env::var("PORT").unwrap_or_else(|_| "8080".into());
+    let state = AppState {
+        api_url,
+        client: reqwest::Client::new(),
+    };
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await.unwrap();
+    println!("avvisi in ascolto sulla porta {port}");
+    axum::serve(listener, app(state))
+        .with_graceful_shutdown(async {
+            tokio::signal::ctrl_c().await.ok();
+        })
+        .await
+        .unwrap();
+}

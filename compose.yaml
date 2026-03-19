@@ -2,6 +2,11 @@
 #   docker compose up -d --build    costruisce le immagini e avvia tutto
 # Le porte sono solo su 127.0.0.1. Sul server del Comune gira lo stesso file.
 
+# Le variabili comuni ai servizi di Scaffale.
+x-ambiente: &ambiente
+  TZ: Europe/Rome
+  SCAFFALE_API_URL: http://api:8080
+
 services:
   db:
     image: postgres:17
@@ -22,6 +27,7 @@ services:
     build: api
     image: scaffale/api:${TAG:-dev}
     environment:
+      <<: *ambiente
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/scaffale
       SPRING_DATASOURCE_USERNAME: scaffale
       SPRING_DATASOURCE_PASSWORD: scaffale
@@ -38,6 +44,15 @@ services:
       - api
     ports:
       - "127.0.0.1:18080:8080"
+
+  avvisi:
+    build: avvisi
+    image: scaffale/avvisi:${TAG:-dev}
+    environment: *ambiente
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:18082:8080"
 
 volumes:
   dati:
