@@ -22,6 +22,17 @@ public final class TestData {
         return "T-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
+    public static String newMember(MockMvc mvc) throws Exception {
+        String card = code();
+        mvc.perform(post("/api/members")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"cardNumber": "%s", "firstName": "Anna", "lastName": "Rossi",
+                                 "email": "anna.rossi@example.org"}""".formatted(card)))
+                .andExpect(status().isCreated());
+        return card;
+    }
+
     public static String newCopy(MockMvc mvc, String isbn) throws Exception {
         String number = code();
         mvc.perform(post("/api/books/" + isbn + "/copies")
