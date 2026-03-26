@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, type Book } from './App.tsx';
 
@@ -38,4 +39,15 @@ describe('App', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Il catalogo non risponde.');
   });
 
+  it('searches when the user stops typing', async () => {
+    const fetchMock = answer(books.slice(0, 1));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<App />);
+
+    userEvent.type(screen.getByRole('searchbox', { name: 'Cerca per titolo o autore' }), 'calvino');
+    // La ricerca parte 300 ms dopo l'ultimo tasto: 400 ms bastano.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/books?q=calvino');
+  });
 });
