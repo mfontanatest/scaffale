@@ -4,8 +4,15 @@ Il servizio dei prestiti della Biblioteca civica di Valle Verde.
 
 ## Come si avvia
 
-Serve Docker:
+Prima di tutto installa la libreria dei giorni di chiusura del Comune nella cartella Maven del tuo
+computer (la prima volta e ogni volta che cambia):
 
-    docker compose up -d --build
+    ./gradlew -p closing-days publishToMavenLocal
 
-%s
+Poi avvia il database, dalla cartella sopra:
+
+    docker compose up -d db
+
+E infine, in questa cartella:
+
+    ./gradlew bootRun

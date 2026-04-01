@@ -9,6 +9,8 @@ group = "it.valleverde"
 version = "0.0.1-SNAPSHOT"
 
 repositories {
+    // closing-days 1.3.0-SNAPSHOT è nella cartella Maven locale: vedi il README.
+    mavenLocal()
     mavenCentral()
 }
 
@@ -25,6 +27,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
+    implementation("it.valleverde:closing-days:1.3.0-SNAPSHOT")
     runtimeOnly("org.postgresql:postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
