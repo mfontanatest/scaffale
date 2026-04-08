@@ -3,6 +3,7 @@ package it.valleverde.scaffale;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.http.MediaType;
@@ -41,5 +42,17 @@ public final class TestData {
                                 {"inventoryNumber": "%s", "shelf": "NAR CAL 9"}""".formatted(number)))
                 .andExpect(status().isCreated());
         return number;
+    }
+
+    public static long lend(MockMvc mvc, String inventoryNumber, String cardNumber) throws Exception {
+        String body = mvc.perform(post("/api/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"inventoryNumber": "%s", "cardNumber": "%s"}""".formatted(inventoryNumber, cardNumber)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 }

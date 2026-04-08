@@ -1,12 +1,22 @@
 package it.valleverde.scaffale;
 
+import it.valleverde.closingdays.ClosingDays;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class ScaffaleApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(ScaffaleApplication.class, args);
+    }
+
+    // I giorni di chiusura, dalla libreria del Comune.
+    @Bean
+    ClosingDays closingDays() {
+        return new ClosingDays();
     }
 }

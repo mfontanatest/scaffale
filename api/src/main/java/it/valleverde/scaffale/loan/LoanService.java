@@ -1,0 +1,63 @@
+package it.valleverde.scaffale.loan;
+
+import it.valleverde.scaffale.copy.BookCopy;
+import it.valleverde.scaffale.copy.CopyRepository;
+import it.valleverde.scaffale.copy.CopyStatus;
+import it.valleverde.scaffale.member.MemberRepository;
+import it.valleverde.scaffale.web.ConflictException;
+import it.valleverde.scaffale.web.NotFoundException;
+import java.time.LocalDate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class LoanService {
+
+    private final LoanRepository loans;
+    private final CopyRepository copies;
+    private final MemberRepository members;
+    private final DueDates dueDates;
+
+    LoanService(
+            LoanRepository loans,
+            CopyRepository copies,
+            MemberRepository members,
+            DueDates dueDates) {
+        this.loans = loans;
+        this.copies = copies;
+        this.members = members;
+        this.dueDates = dueDates;
+    }
+
+    @Transactional
+    public Loan lend(String inventoryNumber, String cardNumber) {
+        BookCopy copy = copies.find(inventoryNumber)
+                .orElseThrow(() -> new NotFoundException("Nessuna copia con il numero d'inventario " + inventoryNumber));
+        if (members.find(cardNumber).isEmpty()) {
+            throw new NotFoundException("Nessun iscritto con la tessera " + cardNumber);
+        }
+        if (copy.status() != CopyStatus.AVAILABLE) {
+            throw new ConflictException("La copia " + inventoryNumber + " non è disponibile");
+        }
+        LocalDate today = LocalDate.now();
+        long id = loans.insert(inventoryNumber, cardNumber, today, dueDates.firstDueDate(today));
+        copies.setStatus(inventoryNumber, CopyStatus.ON_LOAN);
+        return loans.find(id).orElseThrow();
+    }
+
+    @Transactional
+    public Loan returnCopy(long loanId) {
+        Loan loan = openLoan(loanId);
+        loans.markReturned(loanId, LocalDate.now());
+        copies.setStatus(loan.inventoryNumber(), CopyStatus.AVAILABLE);
+        return loans.find(loanId).orElseThrow();
+    }
+
+    private Loan openLoan(long loanId) {
+        Loan loan = loans.find(loanId).orElseThrow(() -> new NotFoundException("Nessun prestito " + loanId));
+        if (loan.returnedOn() != null) {
+            throw new ConflictException("Il prestito " + loanId + " è già chiuso");
+        }
+        return loan;
+    }
+}

@@ -1,0 +1,48 @@
+package it.valleverde.scaffale.loan;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class LoanRepository {
+
+    private static final String COLUMNS =
+            "id, inventory_number, card_number, loaned_on, due_on, returned_on";
+
+    private final JdbcClient jdbc;
+
+    LoanRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public long insert(String inventoryNumber, String cardNumber, LocalDate loanedOn, LocalDate dueOn) {
+        var keys = new GeneratedKeyHolder();
+        jdbc.sql("""
+                        insert into loan (inventory_number, card_number, loaned_on, due_on)
+                        values (:number, :card, :loanedOn, :dueOn)""")
+                .param("number", inventoryNumber)
+                .param("card", cardNumber)
+                .param("loanedOn", loanedOn)
+                .param("dueOn", dueOn)
+                .update(keys, "id");
+        return keys.getKey().longValue();
+    }
+
+    public Optional<Loan> find(long id) {
+        return jdbc.sql("select " + COLUMNS + " from loan where id = :id")
+                .param("id", id)
+                .query(Loan.class)
+                .optional();
+    }
+
+    public void markReturned(long id, LocalDate returnedOn) {
+        jdbc.sql("update loan set returned_on = :returnedOn where id = :id")
+                .param("returnedOn", returnedOn)
+                .param("id", id)
+                .update();
+    }
+}
