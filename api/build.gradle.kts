@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "it.valleverde"
-version = "0.0.1-SNAPSHOT"
+// La versione è in gradle.properties: la scrive build.sh, nella cartella sopra.
 
 repositories {
     // closing-days 1.3.0-SNAPSHOT è nella cartella Maven locale: vedi il README.

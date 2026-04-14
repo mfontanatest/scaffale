@@ -1,18 +1,33 @@
 # api
 
-Il servizio dei prestiti della Biblioteca civica di Valle Verde.
+Il servizio dei prestiti della Biblioteca civica di Valle Verde: catalogo, copie, iscritti e
+prestiti. Lo usano il banco dei prestiti e il catalogo online.
 
-## Come si avvia
+API REST in Java 25 con Spring Boot, PostgreSQL e Flyway.
 
-Prima di tutto installa la libreria dei giorni di chiusura del Comune nella cartella Maven del tuo
-computer (la prima volta e ogni volta che cambia):
+## Come si lavora su api
 
-    ./gradlew -p closing-days publishToMavenLocal
+L'immagine di api la costruisce `./build.sh`, nella cartella sopra (vedi il README di Scaffale).
+Per lavorare su api fuori da Docker serve Java 25. Il database è in Docker:
+`docker compose up -d db`, dalla cartella sopra, una volta.
 
-Poi avvia il database, dalla cartella sopra:
+1. Installa la libreria dei giorni di chiusura (`closing-days`, del Comune) nella cartella Maven
+   del tuo computer:
 
-    docker compose up -d db
+       ./gradlew -p closing-days publishToMavenLocal
 
-E infine, in questa cartella:
+2. Compila, esegui i test e crea il jar:
 
-    ./gradlew bootRun
+       ./gradlew clean build
+
+3. Avvia il servizio:
+
+       java -jar build/libs/scaffale-<versione>.jar
+
+Il servizio risponde su http://localhost:8080. Per esempio:
+
+    curl 'localhost:8080/api/books?q=calvino'
+    curl -X POST localhost:8080/api/members -H 'Content-Type: application/json' \
+      -d '{"cardNumber": "VV00001", "firstName": "Anna", "lastName": "Rossi"}'
+    curl -X POST localhost:8080/api/loans -H 'Content-Type: application/json' \
+      -d '{"inventoryNumber": "001001", "cardNumber": "VV00001"}'

@@ -1,5 +1,6 @@
-# Scaffale sul proprio computer.
-#   docker compose up -d --build    costruisce le immagini e avvia tutto
+# Scaffale sul proprio computer: PostgreSQL, api, catalogo e avvisi.
+#   ./build.sh              costruisce le 3 immagini
+#   docker compose up -d    avvia tutto: il catalogo è su http://localhost:18080
 # Le porte sono solo su 127.0.0.1. Sul server del Comune gira lo stesso file.
 
 # Le variabili comuni ai servizi di Scaffale.
