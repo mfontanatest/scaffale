@@ -31,3 +31,18 @@ Il servizio risponde su http://localhost:8080. Per esempio:
       -d '{"cardNumber": "VV00001", "firstName": "Anna", "lastName": "Rossi"}'
     curl -X POST localhost:8080/api/loans -H 'Content-Type: application/json' \
       -d '{"inventoryNumber": "001001", "cardNumber": "VV00001"}'
+
+## API
+
+| Metodo | Percorso | Che cosa fa |
+|---|---|---|
+| GET | `/api/books?q=` | cerca nel catalogo, per titolo o autore |
+| GET | `/api/books/{isbn}` | un libro |
+| POST | `/api/books` | aggiunge un libro al catalogo |
+| GET | `/api/books/{isbn}/copies` | le copie di un libro, con lo stato |
+| POST | `/api/books/{isbn}/copies` | aggiunge una copia (numero d'inventario e collocazione) |
+| GET | `/api/members/{cardNumber}` | un iscritto |
+| POST | `/api/members` | iscrive una persona |
+| POST | `/api/loans` | presta una copia |
+| GET | `/api/loans?cardNumber=` | i prestiti aperti di un iscritto |
+| POST | `/api/loans/{id}/return` | restituzione |

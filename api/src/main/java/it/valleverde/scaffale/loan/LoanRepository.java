@@ -39,6 +39,13 @@ public class LoanRepository {
                 .optional();
     }
 
+    public List<Loan> findOpenByMember(String cardNumber) {
+        return jdbc.sql("select " + COLUMNS + " from loan where card_number = :card and returned_on is null order by due_on")
+                .param("card", cardNumber)
+                .query(Loan.class)
+                .list();
+    }
+
     public void markReturned(long id, LocalDate returnedOn) {
         jdbc.sql("update loan set returned_on = :returnedOn where id = :id")
                 .param("returnedOn", returnedOn)

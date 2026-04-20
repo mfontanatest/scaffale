@@ -7,6 +7,7 @@ import it.valleverde.scaffale.member.MemberRepository;
 import it.valleverde.scaffale.web.ConflictException;
 import it.valleverde.scaffale.web.NotFoundException;
 import java.time.LocalDate;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +52,10 @@ public class LoanService {
         loans.markReturned(loanId, LocalDate.now());
         copies.setStatus(loan.inventoryNumber(), CopyStatus.AVAILABLE);
         return loans.find(loanId).orElseThrow();
+    }
+
+    public List<Loan> openLoans(String cardNumber) {
+        return loans.findOpenByMember(cardNumber);
     }
 
     private Loan openLoan(long loanId) {
