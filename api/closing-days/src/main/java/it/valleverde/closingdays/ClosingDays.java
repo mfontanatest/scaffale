@@ -7,9 +7,10 @@ import java.util.Set;
 
 /**
  * I giorni in cui gli uffici del Comune di Valle Verde sono chiusi: le domeniche, le feste
- * nazionali, il lunedì dell'Angelo e il patrono (San Michele, 29 settembre).
+ * nazionali, il lunedì dell'Angelo, il patrono (San Michele, 29 settembre) e, per la biblioteca,
+ * la chiusura estiva.
  */
-public class ClosingDays {
+public final class ClosingDays {
 
     private static final Set<MonthDay> HOLIDAYS = Set.of(
             MonthDay.of(1, 1),   // Capodanno
@@ -25,14 +26,38 @@ public class ClosingDays {
             MonthDay.of(12, 26)  // Santo Stefano
     );
 
+    // Chiusura estiva della biblioteca: dal 3 al 16 agosto compresi.
+    private static final MonthDay SUMMER_FROM = MonthDay.of(8, 3);
+    private static final MonthDay SUMMER_TO = MonthDay.of(8, 16);
+
+    private final boolean summerClosure;
+
+    private ClosingDays(boolean summerClosure) {
+        this.summerClosure = summerClosure;
+    }
+
+    /** I giorni di chiusura degli uffici comunali. */
+    public static ClosingDays offices() {
+        return new ClosingDays(false);
+    }
+
+    /** I giorni di chiusura della biblioteca civica: quelli degli uffici più la chiusura estiva. */
+    public static ClosingDays library() {
+        return new ClosingDays(true);
+    }
+
     public boolean isClosed(LocalDate day) {
         if (day.getDayOfWeek() == DayOfWeek.SUNDAY) {
             return true;
         }
-        if (HOLIDAYS.contains(MonthDay.from(day))) {
+        MonthDay monthDay = MonthDay.from(day);
+        if (HOLIDAYS.contains(monthDay)) {
             return true;
         }
-        return day.equals(easter(day.getYear()).plusDays(1));
+        if (day.equals(easter(day.getYear()).plusDays(1))) {
+            return true;
+        }
+        return summerClosure && !monthDay.isBefore(SUMMER_FROM) && !monthDay.isAfter(SUMMER_TO);
     }
 
     /** Il giorno stesso, se è aperto, altrimenti il primo giorno di apertura dopo. */

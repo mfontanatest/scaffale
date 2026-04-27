@@ -14,9 +14,9 @@ public class ScaffaleApplication {
         SpringApplication.run(ScaffaleApplication.class, args);
     }
 
-    // I giorni di chiusura, dalla libreria del Comune.
+    // I giorni di chiusura della biblioteca, dalla libreria del Comune.
     @Bean
     ClosingDays closingDays() {
-        return new ClosingDays();
+        return ClosingDays.library();
     }
 }

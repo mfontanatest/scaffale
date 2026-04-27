@@ -29,7 +29,7 @@ class LoanApiTest {
     void lendsACopyForThirtyDays() throws Exception {
         String card = TestData.newMember(mvc);
         String copy = TestData.newCopy(mvc, MARCOVALDO);
-        LocalDate due = new ClosingDays().nextOpenDay(LocalDate.now().plusDays(30));
+        LocalDate due = ClosingDays.library().nextOpenDay(LocalDate.now().plusDays(30));
 
         mvc.perform(post("/api/loans")
                         .contentType(MediaType.APPLICATION_JSON)
