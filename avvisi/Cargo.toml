@@ -1,7 +1,7 @@
 # avvisi: i promemoria dei prestiti che scadono domani, letti da api.
 [package]
 name = "avvisi"
-version = "2026.4.15"
+version = "2026.5.19"
 edition = "2024"
 publish = false
 
