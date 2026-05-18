@@ -19,4 +19,8 @@ public class DueDates {
     public LocalDate firstDueDate(LocalDate loanedOn) {
         return closingDays.nextOpenDay(loanedOn.plusDays(rules.durationDays()));
     }
+
+    public LocalDate renewedDueDate(LocalDate dueOn) {
+        return closingDays.nextOpenDay(dueOn.plusDays(rules.renewalDays()));
+    }
 }

@@ -54,6 +54,14 @@ public class LoanService {
         return loans.find(loanId).orElseThrow();
     }
 
+    @Transactional
+    public Loan renew(long loanId) {
+        Loan loan = openLoan(loanId);
+        // TODO quando ci saranno le prenotazioni: niente rinnovo se qualcuno aspetta il libro
+        loans.renew(loanId, dueDates.renewedDueDate(loan.dueOn()));
+        return loans.find(loanId).orElseThrow();
+    }
+
     public List<Loan> openLoans(String cardNumber) {
         return loans.findOpenByMember(cardNumber);
     }

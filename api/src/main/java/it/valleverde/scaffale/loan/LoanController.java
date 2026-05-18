@@ -39,6 +39,11 @@ class LoanController {
         return service.returnCopy(id);
     }
 
+    @PostMapping("/loans/{id}/renewal")
+    Loan renew(@PathVariable long id) {
+        return service.renew(id);
+    }
+
     record NewLoan(
             @NotBlank(message = "Manca il numero d'inventario") String inventoryNumber,
             @NotBlank(message = "Manca il numero della tessera") String cardNumber) {}
