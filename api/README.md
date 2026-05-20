@@ -43,6 +43,6 @@ Il servizio risponde su http://localhost:8080. Per esempio:
 | POST | `/api/books/{isbn}/copies` | aggiunge una copia (numero d'inventario e collocazione) |
 | GET | `/api/members/{cardNumber}` | un iscritto |
 | POST | `/api/members` | iscrive una persona |
-| POST | `/api/loans` | presta una copia |
+| POST | `/api/loans` | presta una copia (al massimo 5 prestiti per iscritto) |
 | GET | `/api/loans?cardNumber=` | i prestiti aperti di un iscritto |
 | POST | `/api/loans/{id}/return` | restituzione |

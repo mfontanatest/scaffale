@@ -18,20 +18,26 @@ public class LoanService {
     private final CopyRepository copies;
     private final MemberRepository members;
     private final DueDates dueDates;
+    private final LoanRules rules;
 
     LoanService(
             LoanRepository loans,
             CopyRepository copies,
             MemberRepository members,
-            DueDates dueDates) {
+            DueDates dueDates,
+            LoanRules rules) {
         this.loans = loans;
         this.copies = copies;
         this.members = members;
         this.dueDates = dueDates;
+        this.rules = rules;
     }
 
     @Transactional
     public Loan lend(String inventoryNumber, String cardNumber) {
+        if (loans.countOpenByMember(cardNumber) >= rules.maxActive()) {
+            throw new ConflictException("L'iscritto ha già " + rules.maxActive() + " libri in prestito");
+        }
         BookCopy copy = copies.find(inventoryNumber)
                 .orElseThrow(() -> new NotFoundException("Nessuna copia con il numero d'inventario " + inventoryNumber));
         if (members.find(cardNumber).isEmpty()) {

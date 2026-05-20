@@ -32,6 +32,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/scaffale
       SPRING_DATASOURCE_USERNAME: scaffale
       SPRING_DATASOURCE_PASSWORD: scaffale
+      # Le regole della biblioteca: si cambiano qui, senza una build nuova.
+      SCAFFALE_LOANS_MAXACTIVE: "5"
     depends_on:
       db:
         condition: service_healthy

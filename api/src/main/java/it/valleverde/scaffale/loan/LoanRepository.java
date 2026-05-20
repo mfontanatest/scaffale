@@ -46,6 +46,13 @@ public class LoanRepository {
                 .list();
     }
 
+    public int countOpenByMember(String cardNumber) {
+        return jdbc.sql("select count(*) from loan where card_number = :card and returned_on is null")
+                .param("card", cardNumber)
+                .query(Integer.class)
+                .single();
+    }
+
     public void markReturned(long id, LocalDate returnedOn) {
         jdbc.sql("update loan set returned_on = :returnedOn where id = :id")
                 .param("returnedOn", returnedOn)
