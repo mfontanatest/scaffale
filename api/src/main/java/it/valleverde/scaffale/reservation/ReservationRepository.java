@@ -45,4 +45,11 @@ public class ReservationRepository {
                 .query(Reservation.class)
                 .list();
     }
+
+    public void setStatus(long id, ReservationStatus status) {
+        jdbc.sql("update reservation set status = :status where id = :id")
+                .param("status", status.name())
+                .param("id", id)
+                .update();
+    }
 }

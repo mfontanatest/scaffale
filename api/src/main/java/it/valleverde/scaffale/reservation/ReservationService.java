@@ -51,4 +51,12 @@ public class ReservationService {
         }
         return 0;
     }
+
+    @Transactional
+    public void cancel(long id) {
+        if (reservations.find(id).isEmpty()) {
+            throw new NotFoundException("Nessuna prenotazione " + id);
+        }
+        reservations.setStatus(id, ReservationStatus.CANCELLED);
+    }
 }

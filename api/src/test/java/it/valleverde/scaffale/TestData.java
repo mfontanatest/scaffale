@@ -34,6 +34,17 @@ public final class TestData {
         return card;
     }
 
+    public static String newBook(MockMvc mvc) throws Exception {
+        String isbn = isbn();
+        mvc.perform(post("/api/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"isbn": "%s", "title": "Le città invisibili", "author": "Italo Calvino",
+                                 "publishedYear": 1972}""".formatted(isbn)))
+                .andExpect(status().isCreated());
+        return isbn;
+    }
+
     public static String newCopy(MockMvc mvc, String isbn) throws Exception {
         String number = code();
         mvc.perform(post("/api/books/" + isbn + "/copies")

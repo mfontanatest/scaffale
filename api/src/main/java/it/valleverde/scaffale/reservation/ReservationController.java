@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,6 +33,12 @@ class ReservationController {
     @GetMapping("/books/{isbn}/reservations")
     List<ReservationView> queue(@PathVariable String isbn) {
         return service.queue(isbn).stream().map(this::view).toList();
+    }
+
+    @DeleteMapping("/reservations/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cancel(@PathVariable long id) {
+        service.cancel(id);
     }
 
     private ReservationView view(Reservation r) {
