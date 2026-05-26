@@ -57,6 +57,12 @@ public class LoanService {
     @Transactional
     public Loan renew(long loanId) {
         Loan loan = openLoan(loanId);
+        if (loan.renewals() >= 1) {
+            throw new ConflictException("Il prestito è già stato rinnovato una volta");
+        }
+        if (loan.dueOn().isBefore(LocalDate.now())) {
+            throw new ConflictException("Il prestito è scaduto il " + loan.dueOn() + ": non si può rinnovare");
+        }
         // TODO quando ci saranno le prenotazioni: niente rinnovo se qualcuno aspetta il libro
         loans.renew(loanId, dueDates.renewedDueDate(loan.dueOn()));
         return loans.find(loanId).orElseThrow();
