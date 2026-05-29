@@ -1,5 +1,6 @@
 package it.valleverde.scaffale.reservation;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +45,21 @@ public class ReservationRepository {
                 .param("isbn", isbn)
                 .query(Reservation.class)
                 .list();
+    }
+
+    public Optional<Reservation> findReadyFor(String inventoryNumber) {
+        return jdbc.sql("select " + COLUMNS + " from reservation where inventory_number = :number and status = 'READY'")
+                .param("number", inventoryNumber)
+                .query(Reservation.class)
+                .optional();
+    }
+
+    public void markReady(long id, String inventoryNumber, LocalDate readyUntil) {
+        jdbc.sql("update reservation set status = 'READY', inventory_number = :number, ready_until = :until where id = :id")
+                .param("number", inventoryNumber)
+                .param("until", readyUntil)
+                .param("id", id)
+                .update();
     }
 
     public void setStatus(long id, ReservationStatus status) {

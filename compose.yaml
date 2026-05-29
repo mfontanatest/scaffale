@@ -32,6 +32,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/scaffale
       SPRING_DATASOURCE_USERNAME: scaffale
       SPRING_DATASOURCE_PASSWORD: scaffale
+      # La copia prenotata resta da parte per 3 giorni.
+      SCAFFALE_RESERVATIONS_HOLDDAYS: "3"
     depends_on:
       db:
         condition: service_healthy

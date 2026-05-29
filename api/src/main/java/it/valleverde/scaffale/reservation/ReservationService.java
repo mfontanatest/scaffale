@@ -1,9 +1,14 @@
 package it.valleverde.scaffale.reservation;
 
+import it.valleverde.closingdays.ClosingDays;
 import it.valleverde.scaffale.book.BookRepository;
+import it.valleverde.scaffale.copy.BookCopy;
+import it.valleverde.scaffale.copy.CopyRepository;
+import it.valleverde.scaffale.copy.CopyStatus;
 import it.valleverde.scaffale.member.MemberRepository;
 import it.valleverde.scaffale.web.ConflictException;
 import it.valleverde.scaffale.web.NotFoundException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -14,12 +19,24 @@ public class ReservationService {
 
     private final ReservationRepository reservations;
     private final BookRepository books;
+    private final CopyRepository copies;
     private final MemberRepository members;
+    private final ClosingDays closingDays;
+    private final ReservationRules rules;
 
-    ReservationService(ReservationRepository reservations, BookRepository books, MemberRepository members) {
+    ReservationService(
+            ReservationRepository reservations,
+            BookRepository books,
+            CopyRepository copies,
+            MemberRepository members,
+            ClosingDays closingDays,
+            ReservationRules rules) {
         this.reservations = reservations;
         this.books = books;
+        this.copies = copies;
         this.members = members;
+        this.closingDays = closingDays;
+        this.rules = rules;
     }
 
     @Transactional
@@ -52,11 +69,45 @@ public class ReservationService {
         return 0;
     }
 
+    public boolean hasWaiting(String isbn) {
+        return queue(isbn).stream().anyMatch(r -> r.status() == ReservationStatus.WAITING);
+    }
+
     @Transactional
     public void cancel(long id) {
-        if (reservations.find(id).isEmpty()) {
-            throw new NotFoundException("Nessuna prenotazione " + id);
-        }
+        Reservation reservation = reservations.find(id)
+                .orElseThrow(() -> new NotFoundException("Nessuna prenotazione " + id));
         reservations.setStatus(id, ReservationStatus.CANCELLED);
+        if (reservation.status() == ReservationStatus.READY) {
+            copyReturned(copies.find(reservation.inventoryNumber()).orElseThrow());
+        }
+    }
+
+    /** Una copia è tornata: va al primo in coda, se c'è, altrimenti sullo scaffale. */
+    @Transactional
+    public void copyReturned(BookCopy copy) {
+        queue(copy.isbn()).stream()
+                .filter(r -> r.status() == ReservationStatus.WAITING)
+                .findFirst()
+                .ifPresentOrElse(
+                        first -> holdFor(first.id(), copy),
+                        () -> copies.setStatus(copy.inventoryNumber(), CopyStatus.AVAILABLE));
+    }
+
+    /** Chi ha prenotato ritira la copia messa da parte per lui. */
+    @Transactional
+    public void collect(BookCopy copy, String cardNumber) {
+        Reservation reservation = reservations.findReadyFor(copy.inventoryNumber())
+                .orElseThrow(() -> new ConflictException("La copia " + copy.inventoryNumber() + " non è disponibile"));
+        if (!reservation.cardNumber().equals(cardNumber)) {
+            throw new ConflictException("La copia " + copy.inventoryNumber() + " è da parte per un altro iscritto");
+        }
+        reservations.setStatus(reservation.id(), ReservationStatus.COLLECTED);
+    }
+
+    private void holdFor(long reservationId, BookCopy copy) {
+        LocalDate readyUntil = closingDays.nextOpenDay(LocalDate.now().plusDays(rules.holdDays()));
+        reservations.markReady(reservationId, copy.inventoryNumber(), readyUntil);
+        copies.setStatus(copy.inventoryNumber(), CopyStatus.ON_HOLD);
     }
 }
