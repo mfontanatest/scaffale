@@ -6,7 +6,7 @@
 # Le variabili comuni ai servizi di Scaffale.
 x-ambiente: &ambiente
   TZ: Europe/Rome
-  SCAFFALE_API_URL: http://api:8080
+  API_URL: http://api:8080
 
 services:
   db:
