@@ -39,6 +39,7 @@ public class ReservationService {
         this.rules = rules;
     }
 
+    /** Mette in coda la prenotazione; se c'è una copia libera, la mette subito da parte. */
     @Transactional
     public Reservation reserve(String isbn, String cardNumber) {
         if (books.find(isbn).isEmpty()) {
@@ -51,6 +52,14 @@ public class ReservationService {
             throw new ConflictException("L'iscritto ha già prenotato questo libro");
         }
         long id = reservations.insert(isbn, cardNumber, OffsetDateTime.now());
+        copies.findByBook(isbn).stream()
+                .filter(copy -> copy.status() == CopyStatus.AVAILABLE)
+                .findFirst()
+                .ifPresent(copy -> {
+                    if (queue(isbn).getFirst().id() == id) {
+                        holdFor(id, copy);
+                    }
+                });
         return reservations.find(id).orElseThrow();
     }
 
