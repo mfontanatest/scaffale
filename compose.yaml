@@ -43,6 +43,7 @@ services:
   catalogo:
     build: catalogo
     image: scaffale/catalogo:${TAG:-dev}
+    environment: *ambiente
     depends_on:
       - api
     ports:

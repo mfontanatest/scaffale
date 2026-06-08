@@ -9,6 +9,7 @@ COPY . .
 RUN npx vitest run && npm run build
 
 FROM nginx:latest
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# nginx scrive la configurazione dal modello all'avvio, con le variabili d'ambiente (vedi compose.yaml).
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /src/dist /usr/share/nginx/html
 EXPOSE 8080
