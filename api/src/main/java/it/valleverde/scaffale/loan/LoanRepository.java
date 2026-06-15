@@ -53,6 +53,13 @@ public class LoanRepository {
                 .single();
     }
 
+    public List<Loan> findDueOn(LocalDate day) {
+        return jdbc.sql("select " + COLUMNS + " from loan where due_on = :day and returned_on is null order by id")
+                .param("day", day)
+                .query(Loan.class)
+                .list();
+    }
+
     public void markReturned(long id, LocalDate returnedOn) {
         jdbc.sql("update loan set returned_on = :returnedOn where id = :id")
                 .param("returnedOn", returnedOn)

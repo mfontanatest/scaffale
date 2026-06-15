@@ -39,6 +39,12 @@ class LoanController {
         return service.returnCopy(id);
     }
 
+    // La lista per il promemoria della sera (lo manda il server di posta del Comune).
+    @GetMapping("/reminders")
+    List<Loan> reminders() {
+        return service.dueTomorrow();
+    }
+
     record NewLoan(
             @NotBlank(message = "Manca il numero d'inventario") String inventoryNumber,
             @NotBlank(message = "Manca il numero della tessera") String cardNumber) {}

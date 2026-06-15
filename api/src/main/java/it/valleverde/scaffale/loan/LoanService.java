@@ -64,6 +64,11 @@ public class LoanService {
         return loans.findOpenByMember(cardNumber);
     }
 
+    // Per il promemoria che parte la sera: i prestiti che scadono domani.
+    public List<Loan> dueTomorrow() {
+        return loans.findDueOn(LocalDate.now().plusDays(1));
+    }
+
     private Loan openLoan(long loanId) {
         Loan loan = loans.find(loanId).orElseThrow(() -> new NotFoundException("Nessun prestito " + loanId));
         if (loan.returnedOn() != null) {
