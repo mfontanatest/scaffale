@@ -46,3 +46,4 @@ Il servizio risponde su http://localhost:8080. Per esempio:
 | POST | `/api/loans` | presta una copia |
 | GET | `/api/loans?cardNumber=` | i prestiti aperti di un iscritto |
 | POST | `/api/loans/{id}/return` | restituzione |
+| POST | `/api/loans/{id}/renewal` | rinnovo di 15 giorni, una volta sola |
