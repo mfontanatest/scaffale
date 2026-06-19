@@ -33,7 +33,7 @@ class ReservationApiTest {
     }
 
     @Test
-    void theQueueFollowsTheOrderOfArrival() throws Exception {
+    void theSecondReservationWaits() throws Exception {
         String card = TestData.newMember(mvc);
 
         reserve(SENTIERO, card)
