@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 public class LoanRepository {
 
     private static final String COLUMNS =
-            "id, inventory_number, card_number, loaned_on, due_on, returned_on";
+            "id, inventory_number, card_number, loaned_on, due_on, returned_on, renewals";
 
     private final JdbcClient jdbc;
 
@@ -63,6 +63,13 @@ public class LoanRepository {
     public void markReturned(long id, LocalDate returnedOn) {
         jdbc.sql("update loan set returned_on = :returnedOn where id = :id")
                 .param("returnedOn", returnedOn)
+                .param("id", id)
+                .update();
+    }
+
+    public void renew(long id, LocalDate dueOn) {
+        jdbc.sql("update loan set due_on = :dueOn, renewals = renewals + 1 where id = :id")
+                .param("dueOn", dueOn)
                 .param("id", id)
                 .update();
     }

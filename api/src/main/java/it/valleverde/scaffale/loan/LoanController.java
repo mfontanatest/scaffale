@@ -39,6 +39,11 @@ class LoanController {
         return service.returnCopy(id);
     }
 
+    @PostMapping("/loans/{id}/renewal")
+    Loan renew(@PathVariable long id) {
+        return service.renew(id);
+    }
+
     // La lista per il promemoria della sera (lo manda il server di posta del Comune).
     @GetMapping("/reminders")
     List<Loan> reminders() {

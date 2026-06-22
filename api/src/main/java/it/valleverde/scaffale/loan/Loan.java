@@ -8,4 +8,5 @@ public record Loan(
         String cardNumber,
         LocalDate loanedOn,
         LocalDate dueOn,
-        LocalDate returnedOn) {}
+        LocalDate returnedOn,
+        int renewals) {}

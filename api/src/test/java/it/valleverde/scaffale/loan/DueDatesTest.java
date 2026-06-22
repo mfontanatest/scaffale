@@ -24,4 +24,10 @@ class DueDatesTest {
         // 15 luglio + 30 giorni = 14 agosto, biblioteca chiusa fino al 16: lunedì 17.
         assertThat(dueDates.firstDueDate(LocalDate.of(2026, 7, 15))).isEqualTo(LocalDate.of(2026, 8, 17));
     }
+
+    @Test
+    void aRenewalSkipsChristmas() {
+        // 10 dicembre + 15 giorni = Natale; poi Santo Stefano e la domenica: lunedì 28.
+        assertThat(dueDates.renewedDueDate(LocalDate.of(2026, 12, 10))).isEqualTo(LocalDate.of(2026, 12, 28));
+    }
 }
