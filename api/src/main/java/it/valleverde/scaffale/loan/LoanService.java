@@ -4,6 +4,7 @@ import it.valleverde.scaffale.copy.BookCopy;
 import it.valleverde.scaffale.copy.CopyRepository;
 import it.valleverde.scaffale.copy.CopyStatus;
 import it.valleverde.scaffale.member.MemberRepository;
+import it.valleverde.scaffale.reservation.ReservationService;
 import it.valleverde.scaffale.web.ConflictException;
 import it.valleverde.scaffale.web.NotFoundException;
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ public class LoanService {
 
     private final LoanRepository loans;
     private final CopyRepository copies;
+    private final ReservationService reservations;
     private final MemberRepository members;
     private final DueDates dueDates;
     private final LoanRules rules;
@@ -23,11 +25,13 @@ public class LoanService {
     LoanService(
             LoanRepository loans,
             CopyRepository copies,
+            ReservationService reservations,
             MemberRepository members,
             DueDates dueDates,
             LoanRules rules) {
         this.loans = loans;
         this.copies = copies;
+        this.reservations = reservations;
         this.members = members;
         this.dueDates = dueDates;
         this.rules = rules;
@@ -43,7 +47,10 @@ public class LoanService {
         if (members.find(cardNumber).isEmpty()) {
             throw new NotFoundException("Nessun iscritto con la tessera " + cardNumber);
         }
-        if (copy.status() != CopyStatus.AVAILABLE) {
+        if (copy.status() == CopyStatus.ON_HOLD) {
+            // La copia è da parte: la può prendere solo chi l'ha prenotata.
+            reservations.collect(copy, cardNumber);
+        } else if (copy.status() != CopyStatus.AVAILABLE) {
             throw new ConflictException("La copia " + inventoryNumber + " non è disponibile");
         }
         LocalDate today = LocalDate.now();
@@ -56,7 +63,9 @@ public class LoanService {
     public Loan returnCopy(long loanId) {
         Loan loan = openLoan(loanId);
         loans.markReturned(loanId, LocalDate.now());
-        copies.setStatus(loan.inventoryNumber(), CopyStatus.AVAILABLE);
+        BookCopy copy = copies.find(loan.inventoryNumber()).orElseThrow();
+        // Se qualcuno aspetta il libro, la copia resta da parte per lui.
+        reservations.copyReturned(copy);
         return loans.find(loanId).orElseThrow();
     }
 
