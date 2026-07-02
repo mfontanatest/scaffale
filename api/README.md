@@ -1,7 +1,7 @@
 # api
 
-Il servizio dei prestiti della Biblioteca civica di Valle Verde: catalogo, copie, iscritti e
-prestiti. Lo usano il banco dei prestiti e il catalogo online.
+Il servizio dei prestiti della Biblioteca civica di Valle Verde: catalogo, copie, iscritti, prestiti
+e prenotazioni. Lo usano il banco dei prestiti, il catalogo online e avvisi.
 
 API REST in Java 25 con Spring Boot, PostgreSQL e Flyway.
 
@@ -48,3 +48,6 @@ Il servizio risponde su http://localhost:8080. Per esempio:
 | POST | `/api/loans/{id}/return` | restituzione |
 | POST | `/api/loans/{id}/renewal` | rinnovo di 15 giorni, una volta sola |
 | GET | `/api/reminders` | i prestiti che scadono domani (per avvisi) |
+| POST | `/api/reservations` | prenota un libro |
+| GET | `/api/books/{isbn}/reservations` | la coda delle prenotazioni di un libro |
+| DELETE | `/api/reservations/{id}` | annulla una prenotazione |
