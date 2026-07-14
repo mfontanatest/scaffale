@@ -78,7 +78,10 @@ public class LoanService {
         if (loan.dueOn().isBefore(LocalDate.now())) {
             throw new ConflictException("Il prestito è scaduto il " + loan.dueOn() + ": non si può rinnovare");
         }
-        // TODO quando ci saranno le prenotazioni: niente rinnovo se qualcuno aspetta il libro
+        BookCopy copy = copies.find(loan.inventoryNumber()).orElseThrow();
+        if (reservations.hasWaiting(copy.isbn())) {
+            throw new ConflictException("Il libro è prenotato da un altro iscritto: non si può rinnovare");
+        }
         loans.renew(loanId, dueDates.renewedDueDate(loan.dueOn()));
         return loans.find(loanId).orElseThrow();
     }

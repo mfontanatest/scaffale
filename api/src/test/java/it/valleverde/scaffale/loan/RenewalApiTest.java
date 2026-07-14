@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -54,6 +55,19 @@ class RenewalApiTest {
                 .param("day", LocalDate.now().minusDays(1))
                 .param("id", loan)
                 .update();
+
+        mvc.perform(post("/api/loans/" + loan + "/renewal")).andExpect(status().isConflict());
+    }
+
+    @Test
+    void refusesWhenSomeoneIsWaitingForTheBook() throws Exception {
+        String isbn = TestData.newBook(mvc);
+        long loan = TestData.lend(mvc, TestData.newCopy(mvc, isbn), TestData.newMember(mvc));
+        mvc.perform(post("/api/reservations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"isbn": "%s", "cardNumber": "%s"}""".formatted(isbn, TestData.newMember(mvc))))
+                .andExpect(status().isCreated());
 
         mvc.perform(post("/api/loans/" + loan + "/renewal")).andExpect(status().isConflict());
     }
