@@ -63,4 +63,20 @@ class LoanApiTest {
         mvc.perform(get("/api/books/" + MARCOVALDO + "/copies"))
                 .andExpect(jsonPath("$[?(@.inventoryNumber == '%s')].status".formatted(copy)).value("AVAILABLE"));
     }
+
+    // Il limite si era perso nel merge delle prenotazioni: questo test lo tiene fermo.
+    @Test
+    void refusesTheSixthLoan() throws Exception {
+        String card = TestData.newMember(mvc);
+        for (int i = 0; i < 5; i++) {
+            TestData.lend(mvc, TestData.newCopy(mvc, MARCOVALDO), card);
+        }
+
+        mvc.perform(post("/api/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"inventoryNumber": "%s", "cardNumber": "%s"}"""
+                                .formatted(TestData.newCopy(mvc, MARCOVALDO), card)))
+                .andExpect(status().isConflict());
+    }
 }
