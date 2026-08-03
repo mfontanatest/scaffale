@@ -51,3 +51,8 @@ Il servizio risponde su http://localhost:8080. Per esempio:
 | POST | `/api/reservations` | prenota un libro |
 | GET | `/api/books/{isbn}/reservations` | la coda delle prenotazioni di un libro |
 | DELETE | `/api/reservations/{id}` | annulla una prenotazione |
+
+## Problemi noti
+
+- Il test dei promemoria (`ReminderApiTest`) fallisce l'ultimo giorno del mese: si riesegue il
+  giorno dopo.
