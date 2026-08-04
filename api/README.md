@@ -56,3 +56,5 @@ Il servizio risponde su http://localhost:8080. Per esempio:
 
 - Il test dei promemoria (`ReminderApiTest`) fallisce l'ultimo giorno del mese: si riesegue il
   giorno dopo.
+- Se cambi qualcosa in `closing-days`, ripeti il punto 1: altrimenti api usa la libreria che hai
+  installato l'ultima volta, anche nell'immagine di `build.sh`.

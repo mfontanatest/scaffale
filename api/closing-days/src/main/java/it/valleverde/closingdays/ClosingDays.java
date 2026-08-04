@@ -26,9 +26,9 @@ public final class ClosingDays {
             MonthDay.of(12, 26)  // Santo Stefano
     );
 
-    // Chiusura estiva della biblioteca: dal 3 al 16 agosto compresi.
-    private static final MonthDay SUMMER_FROM = MonthDay.of(8, 3);
-    private static final MonthDay SUMMER_TO = MonthDay.of(8, 16);
+    // Chiusura estiva della biblioteca: dal 10 al 23 agosto compresi.
+    private static final MonthDay SUMMER_FROM = MonthDay.of(8, 10);
+    private static final MonthDay SUMMER_TO = MonthDay.of(8, 23);
 
     private final boolean summerClosure;
 

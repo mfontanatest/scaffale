@@ -21,8 +21,8 @@ class DueDatesTest {
 
     @Test
     void aDueDateInTheSummerClosureMovesToItsEnd() {
-        // 15 luglio + 30 giorni = 14 agosto, biblioteca chiusa fino al 16: lunedì 17.
-        assertThat(dueDates.firstDueDate(LocalDate.of(2026, 7, 15))).isEqualTo(LocalDate.of(2026, 8, 17));
+        // 15 luglio + 30 giorni = 14 agosto, biblioteca chiusa fino al 23: lunedì 24.
+        assertThat(dueDates.firstDueDate(LocalDate.of(2026, 7, 15))).isEqualTo(LocalDate.of(2026, 8, 24));
     }
 
     @Test
