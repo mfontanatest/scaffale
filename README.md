@@ -10,7 +10,14 @@ Il servizio dei prestiti della Biblioteca civica di Valle Verde. Un repository, 
 
 ## Come si costruisce
 
-Serve Docker. Un comando costruisce le 3 immagini:
+Serve Docker. Prima della build, la prima volta e ogni volta che cambiano:
+
+1. Installa `closing-days`, la libreria del Comune per api, nella cartella Maven del tuo computer
+   (serve Java 25):
+
+       cd api && ./gradlew -p closing-days publishToMavenLocal && cd ..
+
+Poi costruisci le 3 immagini:
 
     ./build.sh
 

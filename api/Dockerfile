@@ -14,10 +14,9 @@ RUN chown postgres:postgres /src
 USER postgres
 COPY --chown=postgres:postgres gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY --chown=postgres:postgres gradle gradle
-# closing-days arriva da mavenLocal(): la installa nell'immagine, prima della build.
-COPY --chown=postgres:postgres closing-days closing-days
-RUN --mount=type=cache,target=/var/lib/postgresql/.gradle,uid=999,gid=999 \
-    ./gradlew --no-daemon -q -p closing-days publishToMavenLocal
+# closing-days arriva già compilata dalla cartella Maven del computer: build.sh la copia in
+# maven-locale/ prima della build. Così non si ricompila a ogni versione (Marco, settembre 2026).
+COPY --chown=postgres:postgres maven-locale /var/lib/postgresql/.m2/repository/it/valleverde
 COPY --chown=postgres:postgres src src
 # La cache di Gradle (wrapper e dipendenze) resta tra una build e l'altra sullo stesso computer.
 RUN --mount=type=cache,target=/var/lib/postgresql/.gradle,uid=999,gid=999 <<'EOF'

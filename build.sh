@@ -14,6 +14,9 @@ sed -i '' "s/^version = \".*\"/version = \"$VERSIONE\"/" avvisi/Cargo.toml
 export TAG="$VERSIONE"
 
 echo "==> api"
+# closing-days: quella installata con publishToMavenLocal (vedi il README di api).
+rm -rf api/maven-locale
+cp -R "$HOME/.m2/repository/it/valleverde" api/maven-locale
 docker compose build api
 
 echo "==> catalogo"

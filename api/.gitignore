@@ -31,3 +31,6 @@ out/
 
 ### Mac ###
 .DS_Store
+
+### La closing-days copiata da build.sh ###
+maven-locale/
