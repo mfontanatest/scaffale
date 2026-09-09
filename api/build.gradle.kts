@@ -36,4 +36,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // Una JVM nuova per ogni classe di test, così le prenotazioni non si influenzano (Luca)
+    forkEvery = 1
 }
