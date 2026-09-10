@@ -58,3 +58,5 @@ Il servizio risponde su http://localhost:8080. Per esempio:
   giorno dopo.
 - Se cambi qualcosa in `closing-days`, ripeti il punto 1: altrimenti api usa la libreria che hai
   installato l'ultima volta, anche nell'immagine di `build.sh`.
+- Se i test delle prenotazioni falliscono, ricrea il database e riesegui i test:
+  `docker compose down -v && docker compose up -d db`.
