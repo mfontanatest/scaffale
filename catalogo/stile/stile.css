@@ -1,0 +1,37 @@
+/* Lo stile dei siti del Comune di Valle Verde (copiato dal repository del sito del Comune). */
+:root {
+  --vv-verde: #1f6f43;
+  --vv-verde-chiaro: #e8f3ec;
+  --vv-testo: #1d2421;
+  --vv-carattere: "Titillium Web", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--vv-carattere);
+  color: var(--vv-testo);
+  background: #fff;
+}
+
+h1 {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  background: var(--vv-verde);
+}
+
+main > :not(h1) {
+  margin-inline: 1.5rem;
+}
+
+input[type="search"] {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--vv-verde);
+  border-radius: 4px;
+}
+
+ul {
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}

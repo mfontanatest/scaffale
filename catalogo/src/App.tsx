@@ -22,6 +22,7 @@ export function App() {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [state, setState] = useState<State>({ status: 'loading' });
+  const total = state.status === 'ready' ? state.books.length : 0;
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), SEARCH_DELAY_MS);

@@ -1,0 +1,7 @@
+{
+  "name": "@valleverde/stile",
+  "version": "1.2.0",
+  "description": "I colori e i caratteri dei siti del Comune di Valle Verde",
+  "main": "stile.css",
+  "files": ["stile.css"]
+}

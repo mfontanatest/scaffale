@@ -17,6 +17,10 @@ Serve Docker. Prima della build, la prima volta e ogni volta che cambiano:
 
        cd api && ./gradlew -p closing-days publishToMavenLocal && cd ..
 
+2. Crea il pacchetto dello stile del Comune per il catalogo (serve Node):
+
+       cd catalogo && mkdir -p vendor && npm pack ./stile --pack-destination vendor && cd ..
+
 Poi costruisci le 3 immagini:
 
     ./build.sh
