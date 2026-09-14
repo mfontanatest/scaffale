@@ -2,7 +2,8 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
     java
-    id("org.springframework.boot") version "4.1.0"
+    // 4.1.+ così prende da solo le correzioni di Spring Boot (Marco)
+    id("org.springframework.boot") version "4.1.+"
 }
 
 group = "it.valleverde"
