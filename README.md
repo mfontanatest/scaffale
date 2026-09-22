@@ -21,6 +21,10 @@ Serve Docker. Prima della build, la prima volta e ogni volta che cambiano:
 
        cd catalogo && mkdir -p vendor && npm pack ./stile --pack-destination vendor && cd ..
 
+3. Scarica le dipendenze di avvisi in `avvisi/vendor` (serve Rust):
+
+       cd avvisi && cargo vendor && cd ..
+
 Poi costruisci le 3 immagini:
 
     ./build.sh
