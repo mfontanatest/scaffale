@@ -1,6 +1,10 @@
 //! avvisi: chiede ad api i prestiti che scadono domani e prepara i promemoria da inviare.
 //! Non invia niente: restituisce i promemoria, che il server di posta del Comune manda la sera.
 
+use std::collections::HashMap;
+use std::fs::OpenOptions;
+use std::io::Write;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::{Json, Router, extract::State, http::StatusCode, response::IntoResponse, routing::get};
@@ -68,6 +72,26 @@ pub fn reminder(loan: &Loan, member: &Member) -> Reminder {
     }
 }
 
+// I promemoria già preparati, uno per riga: se la sera il server di posta chiama due volte, non
+// arrivano due promemoria uguali. (Luca)
+fn sent_file() -> PathBuf {
+    std::env::temp_dir().join("avvisi-inviati.txt")
+}
+
+fn already_sent(loan: &Loan) -> bool {
+    let key = format!("{} {}", loan.id, loan.due_on);
+    std::fs::read_to_string(sent_file()).unwrap_or_default().lines().any(|line| line == key)
+}
+
+fn mark_sent(loan: &Loan) {
+    let mut file = OpenOptions::new().create(true).append(true).open(sent_file()).unwrap();
+    file.write_all(format!("{} {}\n", loan.id, loan.due_on).as_bytes()).unwrap();
+}
+
+fn count_sent() -> usize {
+    std::fs::read_to_string(sent_file()).unwrap_or_default().lines().count()
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("api non risponde: {0}")]
@@ -98,6 +122,9 @@ async fn reminders(State(state): State<Arc<AppState>>) -> Result<Json<Reminders>
         .await?;
     let mut result = Vec::new();
     for loan in loans.iter().filter(|loan| loan.due_on == date) {
+        if already_sent(loan) {
+            continue;
+        }
         let member: Member = state
             .client
             .get(format!("{}/api/members/{}", state.api_url, loan.card_number))
@@ -107,6 +134,7 @@ async fn reminders(State(state): State<Arc<AppState>>) -> Result<Json<Reminders>
             .json()
             .await?;
         result.push(reminder(loan, &member));
+        mark_sent(loan);
     }
     Ok(Json(Reminders { date, reminders: result }))
 }

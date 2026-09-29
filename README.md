@@ -50,3 +50,8 @@ le 3 immagini, una dopo l'altra. Ogni `docker build` esegue anche i test del suo
 Lo fa Marco dal suo computer. Esegue `./build.sh` e salva le immagini con `docker save`. Poi copia
 le immagini sul server del Comune e le avvia con lo stesso `compose.yaml`. Il commit con la nuova
 versione va su `main`.
+
+## Problemi noti
+
+- Se `cargo test` di avvisi fallisce la seconda volta, cancella `/tmp/avvisi-inviati.txt` e
+  riesegui i test.

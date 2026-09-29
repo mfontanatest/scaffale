@@ -62,3 +62,14 @@ async fn prepares_the_reminders_for_tomorrow() {
         )) as Value
     );
 }
+
+#[tokio::test]
+async fn does_not_repeat_a_reminder() {
+    let api = fake_api(17).await;
+
+    let first = get_reminders(&api).await;
+    let second = get_reminders(&api).await;
+
+    assert_eq!(first.reminders.len(), 2);
+    assert!(second.reminders.is_empty());
+}
