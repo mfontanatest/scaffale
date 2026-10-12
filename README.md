@@ -55,3 +55,14 @@ versione va su `main`.
 
 - Se `cargo test` di avvisi fallisce la seconda volta, cancella `/tmp/avvisi-inviati.txt` e
   riesegui i test.
+
+## Per chi arriva
+
+Da novembre 2026 Scaffale passa a un altro gruppo di lavoro: Marco va sul progetto dello sportello
+unico, noi 3 restiamo per le domande. I problemi di ogni componente sono nel suo README, quando
+ce l'ha. I branch aperti sono 2, a metà: guardateli prima di buttarli.
+
+- `catalogo-online`, di Elena: la ricerca per autore nel catalogo.
+- `statistiche`, di Luca: i prestiti per mese per la Regione.
+
+Elena, Luca e Sara
