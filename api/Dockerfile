@@ -4,8 +4,8 @@
 # I test vogliono PostgreSQL. Lo stage `build` parte dall'immagine di PostgreSQL e ci aggiunge il JDK:
 # nello stesso RUN avvia un PostgreSQL nuovo e vuoto, esegue i test, crea il jar e ferma il database.
 # Se un test fallisce, il RUN fallisce e l'immagine non c'è.
-FROM postgres:17 AS build
-COPY --from=eclipse-temurin:25-jdk /opt/java/openjdk /opt/java/openjdk
+FROM postgres:17.11 AS build
+COPY --from=eclipse-temurin:25.0.5_8-jdk /opt/java/openjdk /opt/java/openjdk
 ENV JAVA_HOME=/opt/java/openjdk \
     PATH=/opt/java/openjdk/bin:$PATH
 # Tutto gira come utente postgres: PostgreSQL non parte come root.
@@ -14,9 +14,8 @@ RUN chown postgres:postgres /src
 USER postgres
 COPY --chown=postgres:postgres gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY --chown=postgres:postgres gradle gradle
-# closing-days arriva già compilata dalla cartella Maven del computer: build.sh la copia in
-# maven-locale/ prima della build. Così non si ricompila a ogni versione (Marco, settembre 2026).
-COPY --chown=postgres:postgres maven-locale /var/lib/postgresql/.m2/repository/it/valleverde
+# closing-days si costruisce con api, dai suoi sorgenti (includeBuild in settings.gradle.kts).
+COPY --chown=postgres:postgres closing-days closing-days
 COPY --chown=postgres:postgres src src
 # La cache di Gradle (wrapper e dipendenze) resta tra una build e l'altra sullo stesso computer.
 RUN --mount=type=cache,target=/var/lib/postgresql/.gradle,uid=999,gid=999 <<'EOF'
@@ -37,7 +36,18 @@ fi
 cp "$(ls build/libs/scaffale-*.jar | grep -v -- -plain)" app.jar
 EOF
 
-FROM eclipse-temurin:latest
+# L'immagine finale ha solo Java (JRE) e il jar: niente JDK, Gradle né PostgreSQL.
+FROM eclipse-temurin:25.0.5_8-jre
+# La versione e il commit li passa chi costruisce l'immagine: build.sh, poi la pipeline.
+# Senza, è un'immagine di sviluppo.
+ARG VERSION=0.0.0-dev
+ARG COMMIT=sconosciuto
+LABEL org.opencontainers.image.title="scaffale-api" \
+      org.opencontainers.image.version="$VERSION" \
+      org.opencontainers.image.revision="$COMMIT"
+# Il servizio gira con un utente senza privilegi, non come root.
+RUN useradd --system --no-create-home scaffale
 COPY --from=build /src/app.jar /app/app.jar
+USER scaffale
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
