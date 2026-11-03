@@ -16,6 +16,7 @@ COPY --chown=postgres:postgres gradlew settings.gradle.kts build.gradle.kts grad
 COPY --chown=postgres:postgres gradle gradle
 # closing-days si costruisce con api, dai suoi sorgenti (includeBuild in settings.gradle.kts).
 COPY --chown=postgres:postgres closing-days closing-days
+COPY --chown=postgres:postgres config config
 COPY --chown=postgres:postgres src src
 # La cache di Gradle (wrapper e dipendenze) resta tra una build e l'altra sullo stesso computer.
 RUN --mount=type=cache,target=/var/lib/postgresql/.gradle,uid=999,gid=999 <<'EOF'
@@ -26,10 +27,10 @@ createdb -U scaffale scaffale
 esito=0
 ./gradlew --no-daemon build || esito=$?
 pg_ctl -D /tmp/pg -m fast -w stop > /dev/null
-echo "==> test: $(cat build/test-results/test/*.xml | grep -c '<testcase ') eseguiti"
+echo "==> test: $(cat build/test-results/test/*.xml closing-days/build/test-results/test/*.xml | grep -c '<testcase ') eseguiti"
 if [ "$esito" -ne 0 ]; then
   echo "==> le cause più frequenti, dai rapporti dei test:"
-  grep -ho -e 'Caused by: [^&]*' -e '<failure message="[^"]*"' build/test-results/test/*.xml \
+  grep -ho -e 'Caused by: [^&]*' -e '<failure message="[^"]*"' build/test-results/test/*.xml closing-days/build/test-results/test/*.xml \
     | awk 'length < 200' | sort | uniq -c | sort -rn | head -5
 fi
 [ "$esito" -eq 0 ]
