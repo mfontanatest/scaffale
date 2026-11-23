@@ -16,20 +16,37 @@ ENV JAVA_HOME=/opt/java/openjdk \
 WORKDIR /src
 RUN chown postgres:postgres /src
 USER postgres
+# Prima Gradle scarica il wrapper e le dipendenze, con i soli file della build: il layer resta
+# uguale finché questi file non cambiano. La pipeline salva i layer nella sua cache, quindi una
+# build successiva non scarica niente da Maven Central. Una cache montata con --mount=type=cache
+# invece resta solo sul computer che costruisce: un runner nuovo riscarica tutto.
 COPY --chown=postgres:postgres gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY --chown=postgres:postgres gradle gradle
 # closing-days si costruisce con api, dai suoi sorgenti (includeBuild in settings.gradle.kts).
+COPY --chown=postgres:postgres closing-days/settings.gradle.kts closing-days/build.gradle.kts closing-days/
+RUN <<'EOF'
+set -e
+cat > /tmp/scarica.gradle.kts <<'FINE'
+allprojects {
+    tasks.register("scaricaDipendenze") {
+        val daRisolvere = configurations.filter { it.isCanBeResolved }
+        doLast { daRisolvere.forEach { it.resolve() } }
+    }
+}
+FINE
+./gradlew --no-daemon --quiet --init-script /tmp/scarica.gradle.kts scaricaDipendenze :closing-days:scaricaDipendenze
+EOF
 COPY --chown=postgres:postgres closing-days closing-days
 COPY --chown=postgres:postgres config config
 COPY --chown=postgres:postgres src src
-# La cache di Gradle (wrapper e dipendenze) resta tra una build e l'altra sullo stesso computer.
-RUN --mount=type=cache,target=/var/lib/postgresql/.gradle,uid=999,gid=999 <<'EOF'
+# --offline: le dipendenze sono nel layer di prima. Se ne manca una, la build si ferma e lo dice.
+RUN <<'EOF'
 set -e
 initdb -D /tmp/pg -U scaffale --auth=trust > /dev/null
 pg_ctl -D /tmp/pg -o "-c listen_addresses=localhost" -l /tmp/pg.log -w start > /dev/null
 createdb -U scaffale scaffale
 esito=0
-./gradlew --no-daemon build || esito=$?
+./gradlew --no-daemon --offline build || esito=$?
 pg_ctl -D /tmp/pg -m fast -w stop > /dev/null
 echo "==> test: $(cat build/test-results/test/*.xml closing-days/build/test-results/test/*.xml | grep -c '<testcase ') eseguiti"
 if [ "$esito" -ne 0 ]; then
